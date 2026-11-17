@@ -61,7 +61,7 @@ Michael arbeitet in mehreren Claude-Sessions, damit der Kontext sauber bleibt.
 
 Claude läuft als VS-Code-Erweiterung **im Devcontainer** (`.devcontainer/devcontainer.json`), nicht auf dem Host. Der Host ist beliebig, solange er Devcontainer ausführen kann. `${localEnv:…}` in `devcontainer.json` liest die Umgebung des Rechners, auf dem Docker und die Devcontainer-Werkzeuge laufen (bei Docker direkt in WSL also die WSL-Umgebung, nicht die von Windows).
 
-- **Image** `mcr.microsoft.com/devcontainers/python:3.14`, Benutzer `vscode` mit `sudo`. HA 2026.10.4 und die Testabhängigkeiten installiert `scripts/setup` beim Erstellen des Containers (`postCreateCommand`).
+- **Image** `mcr.microsoft.com/devcontainers/python:3.14`, Benutzer `vscode` mit `sudo`. HA 2026.10.4 und die Testabhängigkeiten installiert `scripts/setup` beim Erstellen des Containers (`postCreateCommand`). Die HA-Version lässt sich nur so weit heben, wie es `pytest-homeassistant-custom-component` gibt: Jede Version ist fest an eine HA-Version gebunden, und mit einer neueren HA startet pytest nicht (17.11.2026 ausprobiert mit HA 2026.11.2). Vorher auf PyPI prüfen.
 - **Repository** unter `/workspaces/ha-easy-pv-ew`, am besten auf einem Container-Volume statt in einem eingebundenen Host-Ordner (deutlich schneller, vor allem unter Windows).
 - **Kein Zugriff** auf die produktive HA-Instanz oder das Heimnetz nötig, und so ist es gewollt. Gebraucht wird nur Internetzugang zur Easy-PV-Cloud.
 - **Test-Instanz:** HA im Container auf Port 8123, VS Code leitet den Port an den Host weiter.
