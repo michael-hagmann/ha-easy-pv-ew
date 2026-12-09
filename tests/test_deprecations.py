@@ -1,14 +1,17 @@
-"""Tests for HA deprecations (via_device, TrackerEntity.location_name)."""
+"""Tests for HA deprecations (via_device, DeviceInfo, TrackerEntity.location_name)."""
 
 from __future__ import annotations
 
 import importlib
 import logging
 from typing import TYPE_CHECKING
+from unittest.mock import ANY, patch
 
 import pytest
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import async_get_platforms
 
 from custom_components.easy_pv_ew.const import DOMAIN
 
@@ -78,3 +81,46 @@ def test_tracker_does_not_override_location_name(
     with caplog.at_level(logging.WARNING):
         importlib.reload(module)
     assert "location_name" not in caplog.text
+
+
+class _KeywordOnlyDeviceInfo(dict):
+    """
+    DeviceInfo stand-in that rejects dict-style writes.
+
+    From HA 2026.12 ``DeviceInfo`` is a dataclass, and setting a key is
+    deprecated (removed in 2027.12). The integration must pass all fields
+    as keywords.
+    """
+
+    def __setitem__(self, key: str, value: object) -> None:
+        raise AssertionError(f"DeviceInfo[{key!r}] set via item access")
+
+
+async def test_device_info_built_from_keywords(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Station, inverter and PV inputs get their device info without item access."""
+    infos: dict[str, dict[str, object]] = {}
+    with patch(
+        "custom_components.easy_pv_ew.entity.DeviceInfo", _KeywordOnlyDeviceInfo
+    ):
+        for platform in async_get_platforms(hass, DOMAIN):
+            for entity in platform.entities.values():
+                info = entity.device_info
+                assert info is not None, entity.entity_id
+                (ident,) = info["identifiers"]
+                infos[ident[1]] = dict(info)
+
+    # Every key is a field of the real DeviceInfo, so DeviceInfo(**fields)
+    # also works where it is a keyword-only dataclass.
+    for fields in infos.values():
+        assert fields.keys() <= DeviceInfo.__annotations__.keys()
+
+    assert infos[STATION] == {"identifiers": {(DOMAIN, STATION)}, "name": ANY}
+    device = infos[DEVICE]
+    assert device["manufacturer"] == "Electronic Way Technology"
+    assert device["name"]
+    assert {"model", "serial_number", "sw_version"} <= device.keys()
+    for panel in PANELS:
+        assert infos[panel]["translation_key"] == "panel"
+        assert infos[panel]["translation_placeholders"]["panel_number"] in {"1", "2"}

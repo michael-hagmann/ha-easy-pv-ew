@@ -1,5 +1,7 @@
 """Entity representations for the Easy PV integration."""
 
+from typing import Any
+
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -43,20 +45,29 @@ class EasyPVEntity[T](CoordinatorEntity[EasyPVCoordinator]):
         return self._data.entity_name if isinstance(self._data, PVEntity) else None
 
     @property
-    def _device_info(self) -> DeviceInfo | None:
-        return DeviceInfo()
+    def _device_info_fields(self) -> dict[str, Any] | None:
+        """Return device fields besides identifiers and name, None for no device."""
+        return {}
 
     @property
     def device_info(self) -> DeviceInfo | None:  # type: ignore[override]
-        """Return information to link this entity with the correct device."""
-        device_info = self._device_info
-        if device_info is not None and self._id is not None:
-            device_info["identifiers"] = {(DOMAIN, self._id)}
+        """
+        Return information to link this entity with the correct device.
 
-        if device_info is not None and self._name is not None:
-            device_info["name"] = self._name
+        All fields are passed as keywords: from HA 2026.12 DeviceInfo is a
+        dataclass and dict-style access is deprecated (removed in 2027.12).
+        """
+        fields = self._device_info_fields
+        if fields is None:
+            return None
 
-        return device_info
+        if self._id is not None:
+            fields["identifiers"] = {(DOMAIN, self._id)}
+
+        if self._name is not None:
+            fields["name"] = self._name
+
+        return DeviceInfo(**fields)
 
     @property
     def available(self) -> bool:  # type: ignore[override]
@@ -118,16 +129,16 @@ class EasyPVDeviceEntity(EasyPVEntity[PVDevice]):
         return device is not None and device.is_online
 
     @property
-    def _device_info(self) -> DeviceInfo | None:
+    def _device_info_fields(self) -> dict[str, Any] | None:
         if not self._data:
             return None
 
-        return DeviceInfo(
-            manufacturer="Electronic Way Technology",
-            model=self._data.product_code,
-            serial_number=self._data.device_serial,
-            sw_version=self._data.app_fw,
-        )
+        return {
+            "manufacturer": "Electronic Way Technology",
+            "model": self._data.product_code,
+            "serial_number": self._data.device_serial,
+            "sw_version": self._data.app_fw,
+        }
 
     def __init__(
         self,
@@ -157,23 +168,19 @@ class EasyPVPanelEntity(EasyPVEntity[PVPanel]):
         return device is not None and device.is_online
 
     @property
-    def _device_info(self) -> DeviceInfo | None:
+    def _device_info_fields(self) -> dict[str, Any] | None:
         if not self._data:
             return None
 
         parent = self.coordinator.get_device(self._station_id, self._device_id)
 
-        return (
-            DeviceInfo(
-                translation_key="panel",
-                translation_placeholders={
-                    "connected_inverter": parent.entity_name if parent else "",
-                    "panel_number": str(self._panel_number + 1),
-                },
-            )
-            if self._data
-            else None
-        )
+        return {
+            "translation_key": "panel",
+            "translation_placeholders": {
+                "connected_inverter": parent.entity_name if parent else "",
+                "panel_number": str(self._panel_number + 1),
+            },
+        }
 
     def __init__(
         self,
