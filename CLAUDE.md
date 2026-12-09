@@ -2,7 +2,7 @@
 
 Home-Assistant-Integration für den Balkonkraftwerk-Wechselrichter Electronic Way (EW) VN2T08EU über die Easy-PV-Cloud.
 
-**Zuständigkeiten:** Regeln und Entscheidungen, die nur den Code betreffen, führt diese Session (diese Datei, Skills, `local/offene-entscheidungen.md`). Vorgaben zur Nutzung der Integration in Michaels HA (Energie-Setup, Entity-IDs, Installation, Korrekturfaktor) führt das claude.ai-Projekt „HA PV Konfiguration“ in der „Schnittstelle Energie-Setup“ (lokale Kopie `local/schnittstelle-energie-setup.md`, wird unten importiert; fehlt sie, gilt die Kurzfassung „Schnittstelle zum Energie-Setup“ unten). Widerspricht eine Vorgabe des Projekts dem Code: bei Michael nachfragen, nicht selbst auflösen.
+**Zuständigkeiten:** Regeln und Entscheidungen, die nur den Code betreffen, führt diese Session (diese Datei, Skills, `local/offene-entscheidungen.md`). Vorgaben zur Nutzung der Integration in Michaels HA (Energie-Setup, Entity-IDs, Installation, Korrekturfaktor) führt das Projekt (seit 12.11.2026 das Repository `ha-energie`, vorher das claude.ai-Projekt „HA PV Konfiguration“) in der „Schnittstelle Energie-Setup“ (dort `docs/ew-schnittstelle.md`, lokale Kopie `local/schnittstelle-energie-setup.md`, wird unten importiert; fehlt sie, gilt die Kurzfassung „Schnittstelle zum Energie-Setup“ unten). Widerspricht eine Vorgabe des Projekts dem Code: bei Michael nachfragen, nicht selbst auflösen.
 
 - `local/referenz.md` zum **Nachschlagen**, nicht automatisch geladen: Gerätewissen, Auszug „Schnittstelle laut OpenAPI“, Rückfallebene MQTT, Quellen.
 - Das frühere Briefing des Projekts ist abgeschlossen und liegt in `local/archiv/`.
@@ -14,15 +14,15 @@ Home-Assistant-Integration für den Balkonkraftwerk-Wechselrichter Electronic Wa
 
 Schnittstelle, Handover, offene Entscheidungen, Referenz und Austauschregeln betreffen Michaels Entwicklungsstand und kommen **nicht ins öffentliche Repository**. Sie liegen in `local/` (in `.gitignore`, im Container-Volume, übersteht einen Rebuild):
 
-- `local/schnittstelle-energie-setup.md`: Kopie der Vorgaben des Projekts zur Nutzung in HA (führend im Projekt, nicht selbst ändern)
+- `local/schnittstelle-energie-setup.md`: Kopie der Vorgaben des Projekts zur Nutzung in HA (führend in `ha-energie`, nicht selbst ändern)
 - `local/referenz.md`: Nachschlagewerk der Code-Sitzung
 - `local/archiv/`: abgeschlossene Unterlagen (Briefing)
 - `local/HANDOVER.md`: Übergabe an die nächste Session
 - `local/handover-archiv/`: Endstände früherer Sessions
 - `local/offene-entscheidungen.md`: Entscheidungen, die Michael noch treffen muss, und getroffene
-- `local/austausch.md`: Regeln der Code-Sitzung für den Austauschordner zum claude.ai-Projekt
+- `local/austausch.md`: Regeln der Code-Sitzung für den Austauschordner zum Projekt
 
-Git sichert und versioniert diese Dateien nicht. Fehlt eine davon (neues Volume, frischer Klon), Michael Bescheid sagen; die Schnittstelle gibt es auch im claude.ai-Projekt. Ältere Fassungen bis 04.11.2026 lagen unter `docs/`; seit dem Umschreiben der Historie sind sie nur noch in verwaisten Commits auf GitHub über deren SHA abrufbar (bekannt und so gewollt).
+Git sichert und versioniert diese Dateien nicht. Fehlt eine davon (neues Volume, frischer Klon), Michael Bescheid sagen; die Schnittstelle gibt es auch in `ha-energie`. Ältere Fassungen bis 04.11.2026 lagen unter `docs/`; seit dem Umschreiben der Historie sind sie nur noch in verwaisten Commits auf GitHub über deren SHA abrufbar (bekannt und so gewollt).
 
 ## Arbeit über mehrere Sessions
 
