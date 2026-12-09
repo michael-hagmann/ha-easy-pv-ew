@@ -40,6 +40,6 @@ Releases legt Michael unter *Releases → Draft a new release* zum vorhandenen T
 
 ## 5. Danach
 
-- Meldung nach `an-projekt/` (`JJJJ-MM-TT-HHMM-thema.md`, Uhrzeit in MEZ, erste Zeile „EW-Integration:“): Version, Link, Wirkung auf Werte und Entity-IDs. Michael gibt sie weiter.
+- Meldung ans Projekt (Weg und Form in `local/austausch.md`): Version, Link, Wirkung auf Werte und Entity-IDs. Michael gibt sie weiter.
 - Michael aktualisiert im produktiven HA per HACS (⋮ → Informationen aktualisieren → Herunterladen → HA neu starten).
 - Handover pflegen.
